@@ -16,3 +16,5 @@
 filesystem_size = 1024
 
 [packages]
+# Hot keys (#3); needs redox-rpi base patch 0175 in the OS.
+hotkeys = "source"
