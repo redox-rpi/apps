@@ -1,0 +1,31 @@
+# Hot keys (package hotkeys): a key combination runs a command, at the
+# text console and on the desktop, from boot. Restart the service or
+# reboot after a change.
+#
+# A combination is modifiers and a key joined with "+": Super (the
+# Windows or Raspberry key), Ctrl, Alt, Shift, then a letter, a digit,
+# F1..F12, Up, Down, Left, Right, PageUp, PageDown, Home, End, Insert,
+# Delete, Enter, Space, Tab, Esc, Backspace, Minus, Equals, Comma, Period,
+# Slash, Semicolon, Quote, Tick, BracketLeft, BracketRight, Backslash,
+# Num0..Num9, PrintScreen, VolumeUp, VolumeDown, VolumeMute.
+# Taken by the system and refused: Super+F1..F12 (switching terminals)
+# and Orbital's own Super shortcuts (Q, Tab, 0, M, Enter, the arrows,
+# Shift+arrows, C, X, V, BracketLeft, BracketRight, Backslash, Num0).
+#
+# A command is a program and its arguments, split at spaces, no shell
+# (write sh -c "..." for one).
+
+# The account the commands run as. "root" only if a command needs it.
+user = "user"
+
+[keys]
+# The monitor's inputs over DDC/CI (ddc from vc4d, Pi 4 and 400): #1 is
+# the first input the monitor lists, as in the monitor app's keys 1 to 9.
+# For a monitor's own numbers write them instead, for example on an
+# HP 27 FHD: "Super+1" = "ddc set input 15" (DisplayPort) and
+# "Super+2" = "ddc set input 17" (HDMI).
+"Super+1" = "ddc set input #1"
+"Super+2" = "ddc set input #2"
+"Super+3" = "ddc set input #3"
+"Super+PageUp" = "ddc set brightness +10"
+"Super+PageDown" = "ddc set brightness -10"
