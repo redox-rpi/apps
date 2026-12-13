@@ -9,7 +9,7 @@
 # Slash, Semicolon, Quote, Tick, BracketLeft, BracketRight, Backslash,
 # Num0..Num9, PrintScreen, VolumeUp, VolumeDown, VolumeMute.
 # Taken by the system and refused: Super+F1..F12 (switching terminals)
-# and Orbital's own Super shortcuts (Q, Tab, 0, M, Enter, the arrows,
+# and Orbital's own Super shortcuts (Q, T, Tab, 0, M, Enter, the arrows,
 # Shift+arrows, C, X, V, BracketLeft, BracketRight, Backslash, Num0).
 #
 # A command is a program and its arguments, split at spaces, no shell

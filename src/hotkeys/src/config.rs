@@ -36,7 +36,7 @@ const KEYS: &[(&str, u8)] = &[
 /// Orbital's shortcuts. (modifiers, scancode); Super+F1..F12 are checked
 /// apart.
 const TAKEN: &[(u8, u8)] = &[
-    (SUPER, 0x10), (SUPER, 0x0f), (SUPER, 0x70), (SUPER, 0x32), (SUPER, 0x1c),
+    (SUPER, 0x10), (SUPER, 0x14), (SUPER, 0x0f), (SUPER, 0x70), (SUPER, 0x32), (SUPER, 0x1c),
     (SUPER, 0x48), (SUPER, 0x50), (SUPER, 0x4b), (SUPER, 0x4d),
     (SUPER | SHIFT, 0x48), (SUPER | SHIFT, 0x50), (SUPER | SHIFT, 0x4b), (SUPER | SHIFT, 0x4d),
     (SUPER, 0x2e), (SUPER, 0x2d), (SUPER, 0x2f), (SUPER, 0x1a), (SUPER, 0x1b), (SUPER, 0x2b),
@@ -240,6 +240,7 @@ mod tests {
         assert_eq!(parse_combo("Ctrl+Alt+Delete"), Ok((CTRL | ALT, 0x53)));
         assert!(parse_combo("Super+F3").is_err(), "VT switching");
         assert!(parse_combo("Super+Q").is_err(), "Orbital");
+        assert!(parse_combo("Super+T").is_err(), "Orbital: a terminal");
         assert!(parse_combo("Super+Up").is_err(), "Orbital");
         assert_eq!(parse_combo("Super+Ctrl+Up"), Ok((SUPER | CTRL, 0x48)));
         assert!(parse_combo("Super").is_err());
