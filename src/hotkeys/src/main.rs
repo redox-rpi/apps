@@ -6,7 +6,7 @@
 //
 // Every key goes through inputd, and inputd hands keys only to the active
 // terminal. So this service opens inputd's hotkeys handle
-// (/scheme/input/hotkeys, root only, redox-rpi base patch 0175), writes
+// (/scheme/input/hotkeys, root only, redox-rpi base patch 0227), writes
 // the combinations of /etc/hotkeys.toml to it ("<modifiers> <scancode>"
 // lines), and waits. inputd keeps a listed combination from every program
 // and reports the press as the same line; the service then starts the
