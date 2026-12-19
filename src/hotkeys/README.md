@@ -25,7 +25,7 @@ A command is a program and its arguments, no shell. Super+F1..F12
 (terminal switching) and Orbital's own Super shortcuts are refused.
 
 It needs an OS whose `inputd` has the hotkeys handle
-(`/scheme/input/hotkeys`, redox-rpi base patch 0227,
+(`/scheme/input/hotkeys`, redox-rpi base patch 0251,
 [redox-rpi#936](https://github.com/redox-rpi/redox-rpi/issues/936)):
 every key goes through `inputd`, which gives keys only to the active
 terminal. The service registers its combinations there; `inputd` keeps
