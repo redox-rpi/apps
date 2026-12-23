@@ -5,7 +5,7 @@
 # alone: `pkg install timetable`.
 [source]
 git = "https://github.com/redox-rpi/apps.git"
-rev = "1467c256106984eeba7ec8befa54e84d187f807d"
+rev = "c862a2358aad8361d9d950815465954af496d96b"
 
 [build]
 template = "custom"
