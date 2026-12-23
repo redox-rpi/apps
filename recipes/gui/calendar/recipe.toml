@@ -1,0 +1,27 @@
+# calendar (#5): a month calendar for the desktop, for children too. Our own
+# code, in this repository under src/calendar/ (with src/appkit/); the rev
+# pins a commit of it (pull requests that move it are merged without
+# squashing). It brings its own launcher entry and icon, so it installs
+# alone: `pkg install calendar`.
+[source]
+git = "https://github.com/redox-rpi/apps.git"
+rev = "bf836a3083909325e9368ff4af95cc8c1f7a6a48"
+
+[build]
+template = "custom"
+script = """
+COOKBOOK_CARGO_PATH=src/calendar cookbook_cargo
+mkdir -p "${COOKBOOK_STAGE}/usr/share/ui/apps" "${COOKBOOK_STAGE}/usr/share/icons/apps"
+cp "${COOKBOOK_SOURCE}/src/calendar/res/calendar.png" "${COOKBOOK_STAGE}/usr/share/icons/apps/rpi-calendar.png"
+cat > "${COOKBOOK_STAGE}/usr/share/ui/apps/50_calendar" <<'APP'
+name=Kalender · Calendar
+binary=/usr/bin/calendar
+icon=/usr/share/icons/apps/rpi-calendar.png
+description=Kalender mit Terminen · Calendar with events
+APP
+"""
+
+[package]
+description = "Calendar for the desktop: month view, today marked, simple events (German and English), with its launcher entry"
+# The Fira font it draws with.
+dependencies = ["orbdata"]
