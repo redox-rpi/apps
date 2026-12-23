@@ -210,7 +210,14 @@ impl Clock {
             self.fired = Some((day, minute));
             self.snooze = None;
             self.dialog = None;
-            self.ring = Some(Ring { since: Instant::now(), sound: start_sound() });
+            let sound = start_sound();
+            // One line for logs and tests.
+            eprintln!(
+                "clock: the alarm rings ({}, {})",
+                format_time(minute),
+                if sound.is_some() { "with sound" } else { "no audio output: flash only" }
+            );
+            self.ring = Some(Ring { since: Instant::now(), sound });
         }
     }
 
