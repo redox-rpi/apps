@@ -16,3 +16,5 @@
 filesystem_size = 1024
 
 [packages]
+# Clock (#9), our own app in src/clock.
+clock = "source"
