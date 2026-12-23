@@ -1,0 +1,20 @@
+[package]
+name = "confirm"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "A small yes/no dialog for the redox-rpi desktop (power off, restart): exit status 0 for yes, German and English"
+
+[[bin]]
+name = "confirm"
+path = "src/main.rs"
+
+[dependencies]
+appkit = { path = "../appkit" }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
