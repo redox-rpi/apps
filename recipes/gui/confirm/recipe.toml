@@ -1,0 +1,19 @@
+# confirm (#11, for redox-rpi#1405): a small yes/no dialog for the desktop's
+# power off and restart entries, `confirm poweroff && ...`. Our own code, in
+# this repository under src/confirm/ (with src/appkit/); the rev pins a
+# commit of it (pull requests that move it are merged without squashing).
+# No launcher entry: other entries call it.
+[source]
+git = "https://github.com/redox-rpi/apps.git"
+rev = "c5d813e43dc565d7747d35a16c42c293c42c1160"
+
+[build]
+template = "custom"
+script = """
+COOKBOOK_CARGO_PATH=src/confirm cookbook_cargo
+"""
+
+[package]
+description = "A small yes/no dialog for the desktop (power off, restart; German and English): exit status 0 for yes"
+# The Fira font it draws with.
+dependencies = ["orbdata"]
