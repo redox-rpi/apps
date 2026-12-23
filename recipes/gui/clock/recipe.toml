@@ -5,7 +5,7 @@
 # alone: `pkg install clock`.
 [source]
 git = "https://github.com/redox-rpi/apps.git"
-rev = "0bdb636a66fbcbf1ff06ede4a9511a67715b150f"
+rev = "ca163c742121e9e506861e99588f80052631678b"
 
 [build]
 template = "custom"
