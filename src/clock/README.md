@@ -37,3 +37,16 @@ on = "yes"
 `CLOCK_NO_SOUND=1` keeps it silent (only the flash). Built with
 [appkit](../appkit) (orbclient and rusttype, the desktop's Fira font from
 orbdata).
+
+## Pictures
+
+At 1920x1080 (drawn on the build host with `--shot`, Wednesday 16:42) and
+in QEMU raspi3b (640x480, after `pkg install` and a reboot,
+`scripts/qemu-app-check.sh`):
+
+![The clock](doc/1920x1080-clock.png)
+![Setting the alarm](doc/1920x1080-set-alarm.png)
+![The alarm rings](doc/1920x1080-ringing.png)
+![Small screen, 800x480](doc/800x480.png)
+![QEMU, alarm set](doc/qemu-1-alarm-set.png)
+![QEMU, after a reboot, at the alarm time](doc/qemu-2-ringing-after-reboot.png)
