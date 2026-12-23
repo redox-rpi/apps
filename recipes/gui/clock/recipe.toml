@@ -1,0 +1,27 @@
+# clock (#9): a clock with one alarm for the desktop, readable from across
+# the room. Our own code, in this repository under src/clock/ (with src/appkit/); the rev
+# pins a commit of it (pull requests that move it are merged without
+# squashing). It brings its own launcher entry and icon, so it installs
+# alone: `pkg install clock`.
+[source]
+git = "https://github.com/redox-rpi/apps.git"
+rev = "c862a2358aad8361d9d950815465954af496d96b"
+
+[build]
+template = "custom"
+script = """
+COOKBOOK_CARGO_PATH=src/clock cookbook_cargo
+mkdir -p "${COOKBOOK_STAGE}/usr/share/ui/apps" "${COOKBOOK_STAGE}/usr/share/icons/apps"
+cp "${COOKBOOK_SOURCE}/src/clock/res/clock.png" "${COOKBOOK_STAGE}/usr/share/icons/apps/rpi-clock.png"
+cat > "${COOKBOOK_STAGE}/usr/share/ui/apps/52_clock" <<'APP'
+name=Uhr · Clock
+binary=/usr/bin/clock
+icon=/usr/share/icons/apps/rpi-clock.png
+description=Uhr mit Wecker · Clock with alarm
+APP
+"""
+
+[package]
+description = "Clock for the desktop: big digits, today's date, one alarm with sound or a flash (German and English), with its launcher entry"
+# The Fira font it draws with.
+dependencies = ["orbdata"]
