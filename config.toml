@@ -16,3 +16,5 @@
 filesystem_size = 1024
 
 [packages]
+# Confirm dialog (#11), our own tool in src/confirm.
+confirm = "source"
