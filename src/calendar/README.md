@@ -31,3 +31,13 @@ title = "Christmas"
 
 Built with [appkit](../appkit) (orbclient and rusttype, the desktop's Fira
 font from orbdata).
+
+## Pictures
+
+At 1920x1080 (drawn on the build host with `--shot`) and in QEMU raspi3b
+(640x480, after `pkg install` and a reboot, `scripts/qemu-app-check.sh`):
+
+![Month view](doc/1920x1080-month.png)
+![New event](doc/1920x1080-new-event.png)
+![Small screen, 800x480](doc/800x480.png)
+![QEMU, after a reboot](doc/qemu-2-after-reboot.png)
