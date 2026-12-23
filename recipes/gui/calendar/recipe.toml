@@ -5,7 +5,7 @@
 # alone: `pkg install calendar`.
 [source]
 git = "https://github.com/redox-rpi/apps.git"
-rev = "415ca73836539199a95892839071ef849f8fe965"
+rev = "bf836a3083909325e9368ff4af95cc8c1f7a6a48"
 
 [build]
 template = "custom"
