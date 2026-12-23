@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# QEMU check for one of our desktop apps (calendar #5, timetable #6) on a
+# QEMU check for one of our desktop apps (calendar #5, timetable #6, clock #9) on a
 # card without the desktop, as people use them: `pkg install rpi-desktop
 # <app>` from a package set, then
 #   boot 1: the launcher entry is there and names the binary; the desktop
 #           starts; the app starts; a typed entry is saved to its data file;
 #           the app starts again and shows it (screendump 1 and 2);
 #   boot 2: after a reboot of the same card the data file is unchanged and
-#           the app shows the entry (screendump 3).
+#           the app shows the entry (screendump 3). The clock starts there
+#           with APPKIT_TIME at its alarm time, so it rings (and flashes).
 # Keys are typed with QEMU's sendkey, so the guest's keymap applies: the
 # typed text avoids y and z (swapped on the German layout).
 #
@@ -16,7 +17,7 @@
 # scripts/publish-pkg-repo.sh --flat, served on 127.0.0.1 for the guest
 # (QEMU's user network: 10.0.2.2).
 #
-# Usage: qemu-app-check.sh <redox-rpi clone> <card image> <repo dir> calendar|timetable
+# Usage: qemu-app-check.sh <redox-rpi clone> <card image> <repo dir> calendar|timetable|clock
 # PKG_PORT (default 18175) and the port after it are used on 127.0.0.1.
 # Screendumps and the console logs go to <redox-rpi clone>/images/app-<app>-*.
 # Prints PASS or FAIL per step; exit status 0 when every step passes.
@@ -24,7 +25,9 @@ set -uo pipefail
 clone="$(cd "${1:?redox-rpi clone}" && pwd)"
 card="${2:?card image}"
 repo="$(cd "${3:?repo dir}" && pwd)"
-app="${4:?calendar or timetable}"
+app="${4:?calendar, timetable or clock}"
+env2=
+ring=
 port="${PKG_PORT:-18175}"
 case "$app" in
     calendar) entry=50_calendar; data=.config/calendar/events.toml
@@ -34,6 +37,11 @@ case "$app" in
         # Typing a letter opens the selected cell; Tab is the room, then the
         # colour row, where right picks the first colour (red).
         keys=(shift-m a t h e tab 1 2 tab right ret); expect='subject = "Mathe"' ;;
+    clock) entry=52_clock; data=.config/clock/alarm.toml
+        # Enter opens "set the alarm", 0730 is 07:30, Enter saves and
+        # switches the alarm on. After the reboot it starts at 07:30:05.
+        keys=(ret 0 7 3 0 ret); expect='time = "07:30"'
+        env2="env APPKIT_TIME=07:30:05 "; ring="clock: the alarm rings (07:30" ;;
     *) echo "no app $app" >&2; exit 2 ;;
 esac
 [ -f "$repo/repo.toml" ] && [ -f "$repo/id_ed25519.pub.toml" ] || { echo "$repo is not a flat repository" >&2; exit 2; }
@@ -95,7 +103,7 @@ start_desktop() {
     step "desktop"
     step "sleep 20; echo CLOSE-WELCOME; sleep 15"
 }
-start_app() { step "/usr/bin/$app &> /tmp/app.txt &"; step "sleep 25"; }
+start_app() { step "${1:-}/usr/bin/$app &> /tmp/app.txt &"; step "sleep 25"; }
 end_app() {
     step "echo $1-PS; ps | grep /usr/bin/$app; echo $1-PS-END; cat /tmp/app.txt"
     step "let row = [@(ps | grep /usr/bin/$app)]; kill @row[0]; sleep 3"
@@ -147,7 +155,7 @@ cp "$clone/images/run.img" "$copy"
 echo "# boot 2" > "$steps"
 show_data C
 start_desktop
-start_app
+start_app "$env2"
 step "echo SHOT3-NOW; sleep 10"
 end_app D
 (
@@ -177,6 +185,9 @@ body() { part "$1" "$2" | sed '1d;$d'; }
 [ -n "$(body "$out1" A-DATA)" ] && [ "$(body "$out1" A-DATA)" = "$(body "$out2" C-DATA)" ]
 check "after a reboot $data is unchanged" $?
 running "$out2" D; check "$app runs after the reboot" $?
+if [ -n "$ring" ]; then
+    grep -aqF "$ring" <<< "$out2"; check "the alarm rings at its time after the reboot" $?
+fi
 ! grep -aqE "ended by signal SIG(SEGV|ABRT|BUS|ILL)|EXCEPTION RAISED|panicked" <<< "$out1$out2"
 check "no crash" $?
 for f in "$out_dir"/app-"$app"-*.ppm; do
