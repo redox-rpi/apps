@@ -16,3 +16,5 @@
 filesystem_size = 1024
 
 [packages]
+# Timetable (#6), our own app in src/timetable.
+timetable = "source"

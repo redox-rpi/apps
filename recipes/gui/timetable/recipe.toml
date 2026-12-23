@@ -1,0 +1,27 @@
+# timetable (#6): a weekly school timetable for the desktop, for children too. Our own
+# code, in this repository under src/timetable/ (with src/appkit/); the rev
+# pins a commit of it (pull requests that move it are merged without
+# squashing). It brings its own launcher entry and icon, so it installs
+# alone: `pkg install timetable`.
+[source]
+git = "https://github.com/redox-rpi/apps.git"
+rev = "1467c256106984eeba7ec8befa54e84d187f807d"
+
+[build]
+template = "custom"
+script = """
+COOKBOOK_CARGO_PATH=src/timetable cookbook_cargo
+mkdir -p "${COOKBOOK_STAGE}/usr/share/ui/apps" "${COOKBOOK_STAGE}/usr/share/icons/apps"
+cp "${COOKBOOK_SOURCE}/src/timetable/res/timetable.png" "${COOKBOOK_STAGE}/usr/share/icons/apps/rpi-timetable.png"
+cat > "${COOKBOOK_STAGE}/usr/share/ui/apps/51_timetable" <<'APP'
+name=Stundenplan · Timetable
+binary=/usr/bin/timetable
+icon=/usr/share/icons/apps/rpi-timetable.png
+description=Stundenplan für die Schule · School timetable
+APP
+"""
+
+[package]
+description = "School timetable for the desktop: Monday to Friday, lesson times, today marked (German and English), with its launcher entry"
+# The Fira font it draws with.
+dependencies = ["orbdata"]
