@@ -18,7 +18,7 @@ impl Lang {
             }
         }
         match std::fs::read_to_string("/etc/keymap") {
-            Ok(k) if k.trim() == "de" => Lang::De,
+            Ok(k) if keymap_name(&k) == Some("de") => Lang::De,
             _ => Lang::En,
         }
     }
@@ -87,9 +87,21 @@ impl Lang {
     }
 }
 
+/// The layout in /etc/keymap: its first line that is not empty and no
+/// comment (the file starts with "# Keyboard layout, read at boot ...").
+fn keymap_name(text: &str) -> Option<&str> {
+    text.lines().map(str::trim).find(|l| !l.is_empty() && !l.starts_with('#'))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn keymap() {
+        assert_eq!(keymap_name("# Keyboard layout, read at boot\nde\n"), Some("de"));
+        assert_eq!(keymap_name("us"), Some("us"));
+        assert_eq!(keymap_name("# only a comment\n"), None);
+    }
     #[test]
     fn names() {
         assert_eq!(Lang::from_name("de_DE.UTF-8"), Lang::De);
