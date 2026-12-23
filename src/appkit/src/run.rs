@@ -41,6 +41,16 @@ pub trait App {
     fn quit(&self) -> bool {
         false
     }
+    /// Apps that change by themselves (a clock) give a period here; the
+    /// window then also calls `tick` about that often, between inputs.
+    fn tick_ms(&self) -> Option<u64> {
+        None
+    }
+    /// Called every `tick_ms`; returns true when the window must be drawn
+    /// again.
+    fn tick(&mut self) -> bool {
+        false
+    }
 }
 
 impl Key {
@@ -106,8 +116,15 @@ pub fn run<A: App>(mut app: A, title: &str) -> Result<(), String> {
     let h = (dh * 85 / 100).max(240.min(dh));
     let x = ((dw - w) / 2) as i32;
     let y = ((dh - h) / 3) as i32;
-    let mut window = Window::new_flags(x, y, w, h, title, &[WindowFlag::Resizable])
+    let period = app.tick_ms().map(|ms| std::time::Duration::from_millis(ms.max(10)));
+    let mut flags = vec![WindowFlag::Resizable];
+    if period.is_some() {
+        // Events without waiting, so the loop can tick between them.
+        flags.push(WindowFlag::Async);
+    }
+    let mut window = Window::new_flags(x, y, w, h, title, &flags)
         .ok_or_else(|| "cannot open a window: is Orbital running?".to_string())?;
+    let mut next_tick = std::time::Instant::now();
     app.draw(&mut window);
     window.sync();
 
@@ -116,7 +133,9 @@ pub fn run<A: App>(mut app: A, title: &str) -> Result<(), String> {
     let (mut mx, mut my) = (0, 0);
     while !app.quit() {
         let mut redraw = false;
+        let mut any = false;
         for event in window.events() {
+            any = true;
             let input = match event.to_option() {
                 EventOption::Key(k) => {
                     if k.scancode == K_LEFT_SHIFT || k.scancode == K_RIGHT_SHIFT {
@@ -179,16 +198,30 @@ pub fn run<A: App>(mut app: A, title: &str) -> Result<(), String> {
                 return Ok(());
             }
         }
+        if let Some(p) = period {
+            let now = std::time::Instant::now();
+            if now >= next_tick {
+                if app.tick() {
+                    redraw = true;
+                }
+                next_tick = now + p;
+            }
+        }
         if redraw {
             app.draw(&mut window);
             window.sync();
+        }
+        if !any && period.is_some() {
+            // Nothing came: a short nap, short enough for typing to feel direct.
+            std::thread::sleep(std::time::Duration::from_millis(30));
         }
     }
     Ok(())
 }
 
 /// Not on Redox: `--shot <file.ppm> [--size WxH] [--steps "..."]` draws the
-/// app after the steps and writes the picture.
+/// app after the steps and writes the picture. The step `tick` calls the
+/// app's `tick` once.
 #[cfg(not(target_os = "redox"))]
 pub fn run<A: App>(mut app: A, _title: &str) -> Result<(), String> {
     let args: Vec<String> = std::env::args().collect();
@@ -205,7 +238,15 @@ pub fn run<A: App>(mut app: A, _title: &str) -> Result<(), String> {
                 w = a.parse().map_err(|_| "--size WxH")?;
                 h = b.parse().map_err(|_| "--size WxH")?;
             }
-            "--steps" => steps = parse_steps(&val)?,
+            "--steps" => {
+                for part in val.split(';') {
+                    if part.trim() == "tick" {
+                        steps.push(None);
+                    } else {
+                        steps.extend(parse_steps(part)?.into_iter().map(Some));
+                    }
+                }
+            }
             o => return Err(format!("unknown argument {o}")),
         }
         i += 2;
@@ -214,7 +255,14 @@ pub fn run<A: App>(mut app: A, _title: &str) -> Result<(), String> {
     let mut canvas = crate::Canvas::new(w, h);
     app.draw(&mut canvas);
     for s in steps {
-        app.input(s);
+        match s {
+            Some(input) => {
+                app.input(input);
+            }
+            None => {
+                app.tick();
+            }
+        }
         // Draw after every step: clicks hit what the last frame showed.
         app.draw(&mut canvas);
     }

@@ -109,23 +109,42 @@ impl Date {
 /// The local date and the minutes since midnight. APPKIT_TODAY=2026-12-24
 /// and APPKIT_TIME=10:15 fix them, for tests and pictures.
 pub fn local_now() -> (Date, u32) {
+    let (day, sec) = local_now_seconds();
+    (day, sec / 60)
+}
+
+/// The local date and the seconds since midnight; APPKIT_TODAY and
+/// APPKIT_TIME (`10:15` or `10:15:30`) fix them as for `local_now`.
+pub fn local_now_seconds() -> (Date, u32) {
     let fixed_day = std::env::var("APPKIT_TODAY").ok().and_then(|s| Date::parse(&s));
-    let fixed_time = std::env::var("APPKIT_TIME").ok().and_then(|s| parse_time(&s));
+    let fixed_time = std::env::var("APPKIT_TIME").ok().and_then(|s| parse_time_seconds(&s));
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs() as i64)
         .unwrap_or(0);
     let t = now as libc::time_t;
     let mut tm: libc::tm = unsafe { std::mem::zeroed() };
-    let (day, min) = if !unsafe { libc::localtime_r(&t, &mut tm) }.is_null() {
+    let utc = (Date::from_days(now.div_euclid(86400)), now.rem_euclid(86400) as u32);
+    let (day, sec) = if !unsafe { libc::localtime_r(&t, &mut tm) }.is_null() {
         match Date::new(tm.tm_year + 1900, (tm.tm_mon + 1) as u32, tm.tm_mday as u32) {
-            Some(d) => (d, (tm.tm_hour * 60 + tm.tm_min) as u32),
-            None => (Date::from_days(now.div_euclid(86400)), (now.rem_euclid(86400) / 60) as u32),
+            Some(d) => (d, (tm.tm_hour * 3600 + tm.tm_min * 60 + tm.tm_sec.clamp(0, 59)) as u32),
+            None => utc,
         }
     } else {
-        (Date::from_days(now.div_euclid(86400)), (now.rem_euclid(86400) / 60) as u32)
+        utc
     };
-    (fixed_day.unwrap_or(day), fixed_time.unwrap_or(min))
+    (fixed_day.unwrap_or(day), fixed_time.unwrap_or(sec))
+}
+
+/// `10:15:30` as seconds since midnight; without seconds as `parse_time`.
+fn parse_time_seconds(s: &str) -> Option<u32> {
+    let s = s.trim();
+    let mut parts = s.split(':');
+    if let (Some(h), Some(m), Some(sec), None) = (parts.next(), parts.next(), parts.next(), parts.next()) {
+        let sec: u32 = sec.trim().parse().ok().filter(|v| *v < 60)?;
+        return parse_time(&format!("{h}:{m}")).map(|min| min * 60 + sec);
+    }
+    parse_time(s).map(|min| min * 60)
 }
 
 impl fmt::Display for Date {
@@ -162,6 +181,13 @@ pub fn format_time(min: u32) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn time_with_seconds() {
+        assert_eq!(parse_time_seconds("10:15:30"), Some(36930));
+        assert_eq!(parse_time_seconds("7:05"), Some(25500));
+        assert_eq!(parse_time_seconds("7:05:60"), None);
+    }
 
     #[test]
     fn round_trip() {
