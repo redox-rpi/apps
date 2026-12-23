@@ -33,3 +33,8 @@ Drawn on the build host with `--shot`:
 ![Power off, German](doc/poweroff-de.png)
 ![Restart, German, No marked after Tab](doc/restart-de-no-marked.png)
 ![Own question, English, 360x200](doc/question-en-360x200.png)
+
+In QEMU raspi3b (640x480, German card, `scripts/qemu-confirm-check.sh`):
+
+![QEMU, power off](doc/qemu-poweroff.png)
+![QEMU, own question, No marked](doc/qemu-question-no-marked.png)
