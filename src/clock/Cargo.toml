@@ -1,0 +1,20 @@
+[package]
+name = "clock"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Clock for the redox-rpi desktop: big digits, today's date and one alarm, German and English"
+
+[[bin]]
+name = "clock"
+path = "src/main.rs"
+
+[dependencies]
+appkit = { path = "../appkit" }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
