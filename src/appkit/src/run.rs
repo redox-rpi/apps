@@ -122,7 +122,7 @@ pub fn run<A: App>(mut app: A, title: &str) -> Result<(), String> {
         // Events without waiting, so the loop can tick between them.
         flags.push(WindowFlag::Async);
     }
-    let mut window = Window::new_flags(x, y, w, h, title, &flags[..])
+    let mut window = Window::new_flags(x, y, w, h, title, orbclient::WindowFlags::new(&flags))
         .ok_or_else(|| "cannot open a window: is Orbital running?".to_string())?;
     let mut next_tick = std::time::Instant::now();
     app.draw(&mut window);
