@@ -38,3 +38,14 @@ Without the file it starts with six lessons from 08:00 to 13:20.
 
 Built with [appkit](../appkit) (orbclient and rusttype, the desktop's Fira
 font from orbdata).
+
+## Pictures
+
+At 1920x1080 (drawn on the build host with `--shot`, Wednesday 09:10) and
+in QEMU raspi3b (640x480, after `pkg install` and a reboot,
+`scripts/qemu-app-check.sh`):
+
+![The week](doc/1920x1080-week.png)
+![Changing a cell](doc/1920x1080-cell.png)
+![Small screen, 800x480](doc/800x480.png)
+![QEMU, after a reboot](doc/qemu-2-after-reboot.png)
