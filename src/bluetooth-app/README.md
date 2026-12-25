@@ -51,3 +51,25 @@ BT_DEMO=list LANG=de_DE.UTF-8 cargo run --release -- --shot /tmp/bt.ppm --size 1
 ```
 
 `BT_SCHEME=<folder>` reads the files from another folder than `/scheme/bt`.
+
+## QEMU check
+
+`scripts/qemu-bluetooth-check.sh` runs the whole cycle in the app, by
+keyboard, against the Bumble headset of redox-rpi's Bluetooth checks
+(`patches/experiments/bluetooth/partner/partner.py` on the mini UART):
+add the headset, disconnect, connect, forget. After each step the console
+reads `/scheme/bt/devices`. The app runs as `user`.
+
+## Pictures
+
+From the QEMU check (640x480): the found list, paired with the sound, held
+after Disconnect, the Forget question.
+
+![found](doc/qemu-1-found.png) ![paired](doc/qemu-2-paired.png)
+![held](doc/qemu-3-held.png) ![forget](doc/qemu-4-forget-question.png)
+
+From the host (`BT_DEMO`, 1280x720 and 640x400):
+
+![list](doc/list-de-1280x720.png)
+![compare](doc/compare-de-1280x720.png)
+![small](doc/list-en-640x400.png)
