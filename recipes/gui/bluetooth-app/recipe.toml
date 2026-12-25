@@ -1,0 +1,30 @@
+# bluetooth-app (#13): Bluetooth for the desktop (redox-rpi#1497 step 10),
+# through btd's /scheme/bt. Our own code, in this repository under
+# src/bluetooth-app/ (with src/appkit/); the rev pins a commit of it (pull
+# requests that move it are merged without squashing). It brings its own
+# launcher entry and icon. It needs btd (package bluetooth, from the
+# experiment of the same name) to do anything; without it the window says
+# that Bluetooth is not running.
+[source]
+git = "https://github.com/redox-rpi/apps.git"
+rev = "7cd0c2751ef3b6d4b2d1b3a7972a7c4e57381275"
+
+[build]
+template = "custom"
+script = """
+COOKBOOK_CARGO_PATH=src/bluetooth-app cookbook_cargo
+mkdir -p "${COOKBOOK_STAGE}/usr/share/ui/apps" "${COOKBOOK_STAGE}/usr/share/icons/apps"
+cp "${COOKBOOK_SOURCE}/src/bluetooth-app/res/bluetooth.png" "${COOKBOOK_STAGE}/usr/share/icons/apps/rpi-bluetooth.png"
+cat > "${COOKBOOK_STAGE}/usr/share/ui/apps/53_bluetooth" <<'APP'
+name=Bluetooth
+binary=/usr/bin/bluetooth-app
+icon=/usr/share/icons/apps/rpi-bluetooth.png
+description=Bluetooth-Geräte hinzufügen und verbinden · Add and connect Bluetooth devices
+APP
+"""
+
+[package]
+description = "Bluetooth for the desktop: add, connect, disconnect and forget devices through btd (German and English), with its launcher entry"
+# The Fira font it draws with.
+dependencies = ["orbdata"]
+filesystem_size = 1024
