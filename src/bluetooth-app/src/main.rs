@@ -181,6 +181,7 @@ impl BtApp {
     }
 
     fn begin(&mut self, line: String, task: Task, name: String) {
+        eprintln!("bluetooth-app: {task:?}: asking btd");
         self.job = Some((btd::request(&line), task));
         self.job_name = name;
         self.comparing = None;
@@ -288,6 +289,12 @@ impl BtApp {
         let Some((_, task)) = self.job.take() else { return };
         let name = std::mem::take(&mut self.job_name);
         self.refresh();
+        // One line per request, for the console and the QEMU check; btd's
+        // texts hold no addresses, the device names are what they say.
+        match &result {
+            Ok(()) => eprintln!("bluetooth-app: {task:?}: done"),
+            Err(f) => eprintln!("bluetooth-app: {task:?}: failed: {f:?}"),
+        }
         match result {
             Ok(()) => {
                 let text = match task {
