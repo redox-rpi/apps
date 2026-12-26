@@ -51,6 +51,11 @@ pub trait App {
     fn tick(&mut self) -> bool {
         false
     }
+    /// The window's size on a display of `display` pixels, for apps that
+    /// need less than the large default (90 % x 85 %).
+    fn window_size(&self, _display: (u32, u32)) -> Option<(u32, u32)> {
+        None
+    }
 }
 
 impl Key {
@@ -112,8 +117,8 @@ pub fn run<A: App>(mut app: A, title: &str) -> Result<(), String> {
     let (dw, dh) = orbclient::get_display_size().unwrap_or((1280, 720));
     // Large by default: the apps are made to be read from a distance.
     // Leave room for the launcher bar at the bottom.
-    let w = (dw * 9 / 10).max(320.min(dw));
-    let h = (dh * 85 / 100).max(240.min(dh));
+    let (w, h) = app.window_size((dw, dh)).unwrap_or(((dw * 9 / 10).max(320.min(dw)), (dh * 85 / 100).max(240.min(dh))));
+    let (w, h) = (w.min(dw), h.min(dh));
     let x = ((dw - w) / 2) as i32;
     let y = ((dh - h) / 3) as i32;
     let period = app.tick_ms().map(|ms| std::time::Duration::from_millis(ms.max(10)));

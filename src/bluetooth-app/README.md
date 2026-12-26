@@ -21,6 +21,8 @@ pkg install bluetooth-app
 - **Connect / Disconnect**, and **Forget** (asks first).
 - No volume: the desktop's volume control already works for headphones.
 - No Bluetooth addresses anywhere.
+- The window opens at half the screen (960x540 on 1920x1080, at least
+  640x400), not as large as the other apps (redox-rpi#1642).
 - Mouse or keyboard: Tab or the arrow keys move the blue mark, Enter or Space
   press the marked button, Esc cancels.
 - German or English: `LANG` (`LC_ALL`, `LC_MESSAGES`), else German when

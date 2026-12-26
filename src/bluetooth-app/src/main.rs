@@ -776,6 +776,12 @@ fn device_icon(r: &mut dyn Renderer, rect: Rect, kind: &str, c: Color, t: i32) {
 }
 
 impl App for BtApp {
+    /// A list and a few buttons: half the screen (960x540 on 1920x1080),
+    /// not less than 640x400, where the layout was checked (redox-rpi#1642).
+    fn window_size(&self, (dw, dh): (u32, u32)) -> Option<(u32, u32)> {
+        Some(((dw / 2).max(640), (dh / 2).max(400)))
+    }
+
     fn draw(&mut self, r: &mut dyn Renderer) {
         let (w, h) = (r.width() as i32, r.height() as i32);
         let u = (h as f32 / 25.0).min(w as f32 / 34.0).max(8.0);
