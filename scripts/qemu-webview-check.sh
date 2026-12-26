@@ -2,27 +2,32 @@
 # QEMU check of webview-demo (redox-rpi#1229): the demo binary in an Orbital
 # window on QEMU's raspi3b (1 GB, like the Pi 3B+), no GPU.
 #   - install the desktop (rpi-desktop) from a package set, log in, start it
-#   - fetch webview-demo over HTTP from the host and start it
+#   - install webview-demo and boa from the same package set and start
+#     webview-demo; run a small script with boa
 #   - screendump 1: the page; then wheel/keys scroll it, screendump 2
 #   - memory (free) before and while it runs, its timing lines, no crash
 #
 # Card: redox-rpi's scripts/make-sdcard.sh --direct <img> --card-root (it is
 # copied; the original stays as it is). Package set: redox-rpi's
-# scripts/publish-pkg-repo.sh --flat with --closure rpi-desktop.
+# scripts/publish-pkg-repo.sh --flat with --closure rpi-desktop
+# --closure webview-demo --closure boa.
 #
-# Usage: qemu-webview-check.sh <redox-rpi clone> <card image> <repo dir> <webview-demo binary>
+# Usage: qemu-webview-check.sh <redox-rpi clone> <card image> <repo dir>
 # PKG_PORT (default 18185) and the port after it are used on 127.0.0.1.
 # Screendumps and logs go to <redox-rpi clone>/images/webview-*.
 set -uo pipefail
 clone="$(cd "${1:?redox-rpi clone}" && pwd)"
 card="${2:?card image}"
 repo="$(cd "${3:?repo dir}" && pwd)"
-bin="${4:?webview-demo binary}"
 port="${PKG_PORT:-18185}"
 [ -f "$repo/repo.toml" ] || { echo "$repo is not a flat repository" >&2; exit 2; }
 work="$(mktemp -d)"
 mkdir "$work/www"
-cp "$bin" "$work/www/webview-demo"
+cat > "$work/www/test.js" <<'JS'
+function fib(n) { return n < 2 ? n : fib(n - 1) + fib(n - 2); }
+const t0 = Date.now(); const f = fib(20);
+console.log("BOA-OK fib(20)=" + f + " in " + (Date.now() - t0) + " ms; " + JSON.stringify({ a: [1, 2] }));
+JS
 copy="$work/card.img"
 cp "$card" "$copy"
 read -r fat_start fat_sectors < <(partx -g -o START,SECTORS -n 1 "$copy")
@@ -67,13 +72,14 @@ echo "# webview" > "$steps"
 step "echo \"flat http://10.0.2.2:$port\" > /etc/pkg.d/40_redox-rpi"
 step "for p in [base base-initfs bootloader kernel relibc pkgutils]; echo \"\$p 10.0.2.2\" >> /tmp/hold; end"
 step "cp /tmp/hold /etc/pkg/hold"
-step "pkg --yes install rpi-desktop &> /tmp/p.txt; echo INSTALL-STATUS \$?; tail -3 /tmp/p.txt; echo INSTALL-END"
-step "curl -s -o /tmp/webview-demo http://10.0.2.2:$((port + 1))/webview-demo; chmod +x /tmp/webview-demo; ls -l /tmp/webview-demo"
+step "pkg --yes install rpi-desktop webview-demo boa &> /tmp/p.txt; echo INSTALL-STATUS \$?; tail -3 /tmp/p.txt; echo INSTALL-END"
+step "ls -l /usr/bin/webview-demo /usr/bin/boa"
+step "curl -s -o /tmp/test.js http://10.0.2.2:$((port + 1))/test.js; echo BOA-RUN; boa /tmp/test.js; echo BOA-RUN-END"
 step "sleep 5; echo LOGIN-NOW; sleep 15"
 step "desktop"
 step "sleep 20; echo CLOSE-WELCOME; sleep 15"
 step "echo MEM-BEFORE; free; echo MEM-BEFORE-END"
-step "/tmp/webview-demo &> /tmp/app.txt &"
+step "/usr/bin/webview-demo &> /tmp/app.txt &"
 step "sleep 90"
 step "echo MEM-RUNNING; free; ps; echo MEM-RUNNING-END"
 step "echo SHOT1-NOW; sleep 15"
@@ -109,7 +115,8 @@ out="$(tr -d '\r' < "$out_dir/webview-boot.log" | sed 's/\x1b\[[0-9;?]*[a-zA-Z]/
 fail=0
 check() { if [ "$2" = 0 ]; then echo "PASS $1"; else echo "FAIL $1"; fail=1; fi; }
 part() { sed -n "/^$2\$/,/^$2-END\$/p" <<< "$1"; }
-grep -aq "^INSTALL-STATUS 0" <<< "$out"; check "pkg install rpi-desktop" $?
+grep -aq "^INSTALL-STATUS 0" <<< "$out"; check "pkg install rpi-desktop webview-demo boa" $?
+part "$out" BOA-RUN | grep -aq "^BOA-OK fib(20)=6765"; check "boa runs a script" $?
 part "$out" APP-PS | grep -aq webview-demo; check "webview-demo still runs at the end" $?
 part "$out" APP-OUT | grep -aq "page parsed and laid out"; check "webview-demo parsed the page" $?
 ! grep -aqE "ended by signal SIG(SEGV|ABRT|BUS|ILL)|EXCEPTION RAISED|panicked" <<< "$out"
@@ -118,6 +125,7 @@ for f in "$out_dir"/webview-*.ppm; do
     [ -f "$f" ] && command -v ffmpeg > /dev/null && ffmpeg -loglevel error -y -i "$f" "${f%.ppm}.png" && rm -f "$f"
 done
 echo "--- memory"; part "$out" MEM-BEFORE; part "$out" MEM-RUNNING
+echo "--- boa"; part "$out" BOA-RUN
 echo "--- app"; part "$out" APP-OUT
 ls -la "$out_dir"/webview-* 2>/dev/null
 exit $fail
