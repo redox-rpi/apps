@@ -1,0 +1,16 @@
+# boa (redox-rpi#1229): Boa's command line JavaScript shell. Boa is a
+# JavaScript interpreter written in Rust (no JIT); it is also the optional
+# script engine of src/webview. `boa file.js` runs a script, `boa` alone
+# starts a prompt. Builds for Redox with no patches.
+[source]
+git = "https://github.com/boa-dev/boa.git"
+rev = "337a3668a0dc86dd401ea20906e782249a64a228" # tag v0.22
+
+[build]
+template = "cargo"
+cargopackages = [
+    "boa_cli",
+]
+
+[package]
+description = "Boa: JavaScript shell (interpreter in Rust, no JIT); boa file.js or boa"
