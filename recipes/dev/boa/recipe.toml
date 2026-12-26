@@ -7,10 +7,12 @@ git = "https://github.com/boa-dev/boa.git"
 rev = "337a3668a0dc86dd401ea20906e782249a64a228" # tag v0.22
 
 [build]
-template = "cargo"
-cargopackages = [
-    "boa_cli",
-]
+template = "custom"
+# The package is boa_cli, its program is boa.
+script = """
+mkdir -p "${COOKBOOK_STAGE}/usr/bin"
+bin_name=boa bin_flags="--package boa_cli" bin_final_name=boa cookbook_cargo_build
+"""
 
 [package]
 description = "Boa: JavaScript shell (interpreter in Rust, no JIT); boa file.js or boa"
