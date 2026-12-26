@@ -1,0 +1,30 @@
+[package]
+name = "webview"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Embedded web view for Redox apps: HTML and CSS drawn by Blitz on the CPU (no JavaScript)"
+
+[features]
+default = ["orbital"]
+# Show the view in an Orbital window (Redox). Without it the library only
+# renders into a pixel buffer, which is how it is tested on Linux.
+orbital = ["dep:orbclient"]
+# Run the page's <script> tags with Boa (a JavaScript interpreter in Rust,
+# no JIT). Experimental upstream.
+script = ["dep:blitz-vibey-script"]
+
+[dependencies]
+# Blitz, pinned to one commit. Only the DOM, HTML parser and painter:
+# no shell, no winit, no wgpu, no networking, no JavaScript.
+blitz-dom = { git = "https://github.com/DioxusLabs/blitz", rev = "5a130bcb418d6d51215196f982bf7b26a73d4512", default-features = false, features = ["svg", "woff"] }
+blitz-html = { git = "https://github.com/DioxusLabs/blitz", rev = "5a130bcb418d6d51215196f982bf7b26a73d4512", default-features = false }
+blitz-paint = { git = "https://github.com/DioxusLabs/blitz", rev = "5a130bcb418d6d51215196f982bf7b26a73d4512", default-features = false, features = ["svg"] }
+blitz-traits = { git = "https://github.com/DioxusLabs/blitz", rev = "5a130bcb418d6d51215196f982bf7b26a73d4512", default-features = false }
+blitz-vibey-script = { git = "https://github.com/DioxusLabs/blitz", rev = "5a130bcb418d6d51215196f982bf7b26a73d4512", optional = true }
+anyrender = "0.16.0"
+# CPU renderer: no GPU, no Mesa needed.
+anyrender_vello_cpu = { version = "0.20.0", default-features = false }
+parley = { version = "0.14", default-features = false, features = ["std"] }
+peniko = "0.6.0"
+orbclient = { version = "0.4.4", default-features = false, features = ["std"], optional = true }
