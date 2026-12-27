@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>webview demo</title>
+<style>
+  body { margin: 0; font-family: sans-serif; color: #1d2430; background: #f4f1ea; }
+  header { background: linear-gradient(90deg, #c51a4a, #7a1fa2); color: white; padding: 24px 32px; }
+  header h1 { margin: 0; font-size: 34px; }
+  header p { margin: 6px 0 0; opacity: 0.85; }
+  main { display: flex; flex-wrap: wrap; gap: 16px; padding: 24px 32px; }
+  .card { flex: 1 1 220px; background: white; border-radius: 12px; padding: 16px 20px;
+          box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+  .card h2 { margin: 0 0 8px; font-size: 20px; color: #c51a4a; }
+  button { font-size: 16px; padding: 8px 18px; border: none; border-radius: 8px;
+           background: #c51a4a; color: white; }
+  button:hover { background: #7a1fa2; }
+  code, #clock { font-family: monospace; }
+  #clock { font-size: 28px; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { border-bottom: 1px solid #ddd; padding: 4px 6px; text-align: left; }
+  .long p { line-height: 1.5; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hello from Blitz on Redox</h1>
+  <p>HTML and CSS drawn on the CPU, in an Orbital window. No JavaScript.</p>
+</header>
+<main>
+  <div class="card">
+    <h2>Rust changes the DOM</h2>
+    <p>Seconds since start, set from Rust on every frame:</p>
+    <div id="clock">0</div>
+  </div>
+  <div class="card">
+    <h2>CSS</h2>
+    <p>Flexbox, gradients, rounded corners, shadows and <code>:hover</code>.</p>
+    <button>Hover me</button>
+  </div>
+  <div class="card">
+    <h2>Table</h2>
+    <table>
+      <tr><th>Board</th><th>RAM</th></tr>
+      <tr><td>Pi 3B+</td><td>1 GB</td></tr>
+      <tr><td>Pi 400</td><td>4 GB</td></tr>
+      <tr><td>Zero 2 W</td><td>512 MB</td></tr>
+    </table>
+  </div>
+  <div class="card long" style="flex-basis: 100%">
+    <h2>Scrolling</h2>
+    <p>Use the mouse wheel, the arrow keys, Page Up and Page Down, Home and End.</p>
+    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+    <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+    <p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</p>
+    <p>The end.</p>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,24 @@
+[package]
+name = "webview-demo"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Demo of the webview library: a local HTML page in an Orbital window (redox-rpi#1229)"
+
+[features]
+default = ["orbital"]
+orbital = ["webview/orbital"]
+# The --js page, run with Boa.
+script = ["webview/script"]
+
+[dependencies]
+webview = { path = "../webview", default-features = false }
+png = "0.18"
+
+[profile.release]
+# Small binary for the Pi.
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = true
+panic = "abort"

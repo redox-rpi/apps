@@ -1,0 +1,18 @@
+# webview-demo (redox-rpi#1229): the webview library (src/webview/, Blitz
+# drawing HTML and CSS on the CPU, no JavaScript) showing a local page in an
+# Orbital window. Our own code, in this repository; the rev pins a commit of
+# it (pull requests that move it are merged without squashing).
+[source]
+git = "https://github.com/redox-rpi/apps.git"
+rev = "b57316093d7d96898f16a0debc1b7c4821bc924c"
+
+[build]
+template = "custom"
+script = """
+COOKBOOK_CARGO_PATH=src/webview-demo cookbook_cargo
+"""
+
+[package]
+description = "Demo of the webview library: a local HTML/CSS page in an Orbital window, drawn by Blitz on the CPU (no JavaScript)"
+# The Fira fonts it draws with.
+dependencies = ["orbdata"]

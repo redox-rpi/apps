@@ -18,3 +18,7 @@
 filesystem_size = 1024
 
 [packages]
+# webview demo (redox-rpi#1229), our own library and demo in src/webview and src/webview-demo.
+webview-demo = "source"
+# Boa JavaScript shell (redox-rpi#1229).
+boa = "source"
