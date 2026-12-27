@@ -18,3 +18,5 @@
 filesystem_size = 1024
 
 [packages]
+# Calendar (#5), our own app in src/calendar.
+calendar = "source"
