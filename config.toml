@@ -12,9 +12,15 @@
 # into the package.
 
 [general]
-# The build installs every package into its image.
+# Only for redox-rpi tags whose build-image.sh has no --pkg-only: there the
+# build installs every package into its image. Left out with --pkg-only
+# (scripts/build.sh, step 4; #16).
 filesystem_size = 1024
 
 [packages]
+# Calendar (#5), our own app in src/calendar.
+calendar = "source"
+# Timetable (#6), our own app in src/timetable.
+timetable = "source"
 # Clock (#9), our own app in src/clock.
 clock = "source"

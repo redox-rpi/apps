@@ -28,7 +28,12 @@
 #   3. write the experiment patches/experiments/apps-build/ into the clone
 #      (git ignores it there): config.toml from here and recipes/ from here
 #   4. scripts/build-image.sh --no-test-experiments with those experiments
-#      and apps-build; the cookbook builds every package of config.toml
+#      and apps-build; the cookbook builds every package of config.toml.
+#      Where the clone's build-image.sh has --pkg-only (redox-rpi main),
+#      apps-build is given with it: its packages are only built into the
+#      local repository, not installed into the network-boot image, which
+#      may not be larger than 256 MiB there (redox-rpi#979, #16). Older
+#      tags get --experiment and the image size of config.toml
 #   5. publish with the clone's scripts/publish-pkg-repo.sh: the packages
 #      of config.toml and what they depend on, minus the OS's own packages,
 #      signed with the redox-rpi repository key
@@ -121,7 +126,24 @@ grep -qx "/patches/experiments/$EXP/" "$clone/.git/info/exclude" 2>/dev/null ||
     echo "/patches/experiments/$EXP/" >> "$clone/.git/info/exclude"
 rm -rf "$exp_dir"
 mkdir -p "$exp_dir"
-cp "$ROOT/config.toml" "$exp_dir/config.toml"
+# --pkg-only where the clone has it (#16): the image then gets none of the
+# packages and keeps its own size, so [general] of config.toml is left out.
+if grep -q -- '--pkg-only)' "$clone/scripts/build-image.sh"; then
+    exp_option=--pkg-only
+    python3 - "$ROOT/config.toml" "$exp_dir/config.toml" <<'EOF'
+import sys
+out, skip = [], False
+for line in open(sys.argv[1]):
+    if line.startswith("["):
+        skip = line.strip() == "[general]"
+    if not skip:
+        out.append(line)
+open(sys.argv[2], "w").write("".join(out))
+EOF
+else
+    exp_option=--experiment
+    cp "$ROOT/config.toml" "$exp_dir/config.toml"
+fi
 [ -d "$ROOT/recipes" ] && cp -r "$ROOT/recipes" "$exp_dir/recipes"
 rm -f "$exp_dir/recipes/README.md"
 {
@@ -132,8 +154,8 @@ rm -f "$exp_dir/recipes/README.md"
 # 4. The build.
 mkdir -p "$ROOT/build"
 blog="$ROOT/build/build-$track.log"
-log "building ${wanted[*]} (log $blog)"
-(cd "$clone" && scripts/build-image.sh --no-test-experiments "${experiments[@]}" --experiment "$EXP") \
+log "building ${wanted[*]} ($exp_option $EXP, log $blog)"
+(cd "$clone" && scripts/build-image.sh --no-test-experiments "${experiments[@]}" "$exp_option" "$EXP") \
     > "$blog" 2>&1 || die "build failed, see $blog"
 mkdir -p "$clone/build"
 echo "$libc_key" > "$stamp"

@@ -1,0 +1,20 @@
+[package]
+name = "calendar"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Calendar for the redox-rpi desktop: month view, simple events, German and English"
+
+[[bin]]
+name = "calendar"
+path = "src/main.rs"
+
+[dependencies]
+appkit = { path = "../appkit" }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
