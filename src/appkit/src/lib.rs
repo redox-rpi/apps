@@ -1,4 +1,4 @@
-//! Shared parts of the redox-rpi desktop apps (calendar, timetable): a run
+//! Shared parts of the redox-rpi desktop apps (calendar, timetable, clock): a run
 //! loop for an Orbital window, text with the desktop's Fira font, an input
 //! field, the language from LANG, local dates and a small TOML data file.
 //!
