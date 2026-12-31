@@ -1,0 +1,20 @@
+[package]
+name = "timetable"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "School timetable for the redox-rpi desktop: Monday to Friday, lessons with times, German and English"
+
+[[bin]]
+name = "timetable"
+path = "src/main.rs"
+
+[dependencies]
+appkit = { path = "../appkit" }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
