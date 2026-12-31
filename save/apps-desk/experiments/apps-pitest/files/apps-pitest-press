@@ -1,0 +1,10 @@
+#!/usr/bin/env ion
+# apps-pitest-press KEY NAME: after 6 s a screenshot NAME, then KEY typed
+# into the focused window (pointer-bench through inputd).
+let key = @args[1]
+let name = @args[2]
+sleep 6
+vc4shot /tmp/apps-$name.ppm &> /tmp/shot2.txt || fbshot /tmp/apps-$name.ppm &> /tmp/shot2.txt
+echo "APPS: shot $name: $(tail -1 /tmp/shot2.txt)"
+sleep 2
+pointer-bench --keys $key > /dev/null

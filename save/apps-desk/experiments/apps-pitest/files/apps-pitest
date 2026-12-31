@@ -1,0 +1,41 @@
+#!/usr/bin/env ion
+# Automated check of calendar, timetable, clock and confirm (apps#5, #6,
+# #9, #11) on the desktop. Run as root on serial or devsh after login;
+# about 4 minutes. Every result line starts with APPS:.
+echo "APPS: begin"
+ps | grep -q orbital || desktop --yes < /dev/null
+sleep 25
+mkdir -p /tmp/apphome/.config/clock
+echo 'time = "07:30"' > /tmp/apphome/.config/clock/alarm.toml
+echo 'on = "yes"' >> /tmp/apphome/.config/clock/alarm.toml
+fn shot name
+    vc4shot /tmp/apps-$name.ppm &> /tmp/shot.txt || fbshot /tmp/apps-$name.ppm &> /tmp/shot.txt
+    echo "APPS: shot $name: $(tail -1 /tmp/shot.txt)"
+end
+fn app name e
+    env HOME=/tmp/apphome $e /usr/bin/$name &> /tmp/apps-$name.log &
+    sleep 15
+    if ps | grep -q /usr/bin/$name
+        echo "APPS: $name runs"
+    else
+        echo "APPS: $name NOT running"
+    end
+    shot $name
+    echo "APPS: $name log: $(cat /tmp/apps-$name.log)"
+    let row = [@(ps | grep /usr/bin/$name)]
+    kill @row[0] ^> /dev/null
+    sleep 2
+end
+app calendar APPKIT_TODAY=2026-12-24
+app timetable APPKIT_TODAY=2026-12-21
+# The clock starts 5 s after its alarm minute: it must ring at once.
+app clock APPKIT_TIME=07:30:05
+grep -q "clock: the alarm rings (07:30" /tmp/apps-clock.log && echo "APPS: clock alarm rang" || echo "APPS: clock alarm DID NOT ring"
+# confirm: Enter presses Yes (status 0), Esc is No (status 1).
+apps-pitest-press enter confirm &
+env HOME=/tmp/apphome confirm restart &> /tmp/apps-confirm.log
+echo "APPS: confirm enter status $?"
+apps-pitest-press esc confirm-esc &
+env HOME=/tmp/apphome confirm poweroff &> /tmp/apps-confirm2.log
+echo "APPS: confirm esc status $?"
+echo "APPS: end"

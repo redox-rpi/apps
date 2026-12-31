@@ -1,0 +1,9 @@
+# Local only (not committed): the Apps packages and nano for the
+# pi400-min-direct repository, built at be49c2ce.
+[packages]
+calendar = "source"
+timetable = "source"
+clock = "source"
+confirm = "source"
+nano = "source"
+cosmic-edit = "source"
