@@ -9,7 +9,8 @@
 #           the app shows the entry (screendump 3). The clock starts there
 #           with APPKIT_TIME at its alarm time, so it rings (and flashes).
 # Keys are typed with QEMU's sendkey, so the guest's keymap applies: the
-# typed text avoids y and z (swapped on the German layout).
+# typed text avoids y and z (swapped on the German layout). CARD_KEYMAP
+# names the card's keymap (default de), for the "+" key.
 #
 # Card: redox-rpi's scripts/make-sdcard.sh --direct <img> --card-root (the
 # root, with root's home and the installed packages, must survive the reboot). The
@@ -28,6 +29,9 @@ repo="$(cd "${3:?repo dir}" && pwd)"
 app="${4:?calendar, timetable or clock}"
 env2=
 ring=
+expect2=
+# The key for "+" depends on the card's keymap.
+case "${CARD_KEYMAP:-de}" in de) plus=bracket_right ;; *) plus=shift-equal ;; esac
 port="${PKG_PORT:-18175}"
 case "$app" in
     calendar) entry=50_calendar; data=.config/calendar/events.toml
@@ -35,8 +39,10 @@ case "$app" in
         keys=(shift-s c h w i m m e n tab tab 1 5 3 0 ret); expect='title = "Schwimmen"' ;;
     timetable) entry=51_timetable; data=.config/timetable/timetable.toml
         # Typing a letter opens the selected cell; Tab is the room, then the
-        # colour row, where right picks the first colour (red).
-        keys=(shift-m a t h e tab 1 2 tab right ret); expect='subject = "Mathe"' ;;
+        # colour row, where right picks the first colour (red). Then "+"
+        # adds a lesson and 1400 is its start (#18).
+        keys=(shift-m a t h e tab 1 2 tab right ret "$plus" 1 4 0 0 ret); expect='subject = "Mathe"'
+        expect2=$'start = "14:00"\nend = "14:45"' ;;
     clock) entry=52_clock; data=.config/clock/alarm.toml
         # Enter opens "set the alarm", 0730 is 07:30, Enter saves and
         # switches the alarm on. After the reboot it starts at 07:30:05.
@@ -180,6 +186,9 @@ part "$out1" ENTRY | grep -aq "^binary=/usr/bin/$app" && ! part "$out1" ENTRY | 
 check "launcher entry $entry names /usr/bin/$app, binary and icon are there" $?
 running "$out1" A; check "$app runs in the desktop" $?
 part "$out1" A-DATA | grep -aqF "$expect"; check "the typed entry is in $data" $?
+if [ -n "$expect2" ]; then
+    [[ "$(part "$out1" A-DATA)" == *"$expect2"* ]]; check "the lesson added with + and 1400 is in $data, 14:00 to 14:45" $?
+fi
 running "$out1" B; check "$app starts again" $?
 body() { part "$1" "$2" | sed '1d;$d'; }
 [ -n "$(body "$out1" A-DATA)" ] && [ "$(body "$out1" A-DATA)" = "$(body "$out2" C-DATA)" ]
