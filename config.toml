@@ -24,5 +24,7 @@ calendar = "source"
 timetable = "source"
 # Clock (#9), our own app in src/clock.
 clock = "source"
+# Bluetooth (#13), our own app in src/bluetooth-app.
+bluetooth-app = "source"
 # Confirm dialog (#11), our own tool in src/confirm.
 confirm = "source"

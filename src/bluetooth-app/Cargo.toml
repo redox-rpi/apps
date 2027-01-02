@@ -1,0 +1,22 @@
+[package]
+name = "bluetooth-app"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Bluetooth for the redox-rpi desktop: add, connect, disconnect and forget devices through btd's /scheme/bt, German and English"
+
+[[bin]]
+name = "bluetooth-app"
+path = "src/main.rs"
+
+[dependencies]
+appkit = { path = "../appkit" }
+# poll() and O_NONBLOCK, as the bt tool uses them with /scheme/bt.
+libc = "0.2"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
