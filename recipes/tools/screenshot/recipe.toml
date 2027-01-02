@@ -1,0 +1,17 @@
+# screenshot (#20): saves the screen as a PNG, with either display driver
+# (rpi-fbd or vc4d) and without root rights. Our own code, in this
+# repository under src/screenshot/; the rev pins a commit of it (pull
+# requests that move it are merged without squashing). The package hotkeys
+# has the keys for it.
+[source]
+git = "https://github.com/redox-rpi/apps.git"
+rev = "41458b5127d73faf3e7f472cb264748f62636259"
+
+[build]
+template = "custom"
+script = """
+COOKBOOK_CARGO_PATH=src/screenshot cookbook_cargo
+"""
+
+[package]
+description = "Saves the screen as a PNG in ~/Pictures"
