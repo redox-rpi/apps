@@ -1,0 +1,21 @@
+[package]
+name = "screenshot"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Saves the screen of a redox-rpi card as a PNG, with either display driver"
+
+[[bin]]
+name = "screenshot"
+path = "src/main.rs"
+
+[dependencies]
+libc = "0.2"
+png = "0.17"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

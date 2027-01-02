@@ -28,7 +28,8 @@ const KEYS: &[(&str, u8)] = &[
     ("quote", 0x28), ("tick", 0x29), ("bracketleft", 0x1a), ("bracketright", 0x1b),
     ("backslash", 0x2b), ("num0", 0x70), ("num1", 0x71), ("num2", 0x72), ("num3", 0x73),
     ("num4", 0x74), ("num5", 0x75), ("num6", 0x76), ("num7", 0x77), ("num8", 0x78),
-    ("num9", 0x79), ("printscreen", 0x37), ("volumemute", 0xa0), ("volumedown", 0xae),
+    ("num9", 0x79), ("printscreen", 0x37), ("print", 0x37),
+    ("volumemute", 0xa0), ("volumedown", 0xae),
     ("volumeup", 0xb0),
 ];
 
@@ -276,7 +277,13 @@ mod tests {
         let c = parse(include_str!("../res/hotkeys.toml"));
         assert!(c.problems.is_empty(), "{:?}", c.problems);
         assert_eq!(c.user.as_deref(), Some("user"));
-        assert_eq!(c.bindings.len(), 5);
+        assert_eq!(c.bindings.len(), 7);
+        // The screenshot (#20): Print, and S for keyboards with Print on Fn.
+        for (name, mods, code) in [("Super+Print", SUPER, 0x37), ("Super+S", SUPER, 0x1f)] {
+            let b = c.bindings.iter().find(|b| b.name == name).expect(name);
+            assert_eq!((b.mods, b.code), (mods, code));
+            assert_eq!(b.command, ["screenshot"]);
+        }
     }
 
     #[test]

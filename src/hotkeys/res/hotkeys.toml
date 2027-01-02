@@ -7,7 +7,7 @@
 # F1..F12, Up, Down, Left, Right, PageUp, PageDown, Home, End, Insert,
 # Delete, Enter, Space, Tab, Esc, Backspace, Minus, Equals, Comma, Period,
 # Slash, Semicolon, Quote, Tick, BracketLeft, BracketRight, Backslash,
-# Num0..Num9, PrintScreen, VolumeUp, VolumeDown, VolumeMute.
+# Num0..Num9, Print, VolumeUp, VolumeDown, VolumeMute.
 # It needs Super, Ctrl or Alt: a key alone or only with Shift is refused.
 # Taken by the system and refused: Super+F1..F12 (switching terminals)
 # and Orbital's own Super shortcuts (Q, T, Tab, 0, M, Enter, the arrows,
@@ -30,3 +30,7 @@ user = "user"
 "Super+3" = "ddc set input #3"
 "Super+PageUp" = "ddc set brightness +10"
 "Super+PageDown" = "ddc set brightness -10"
+# The screen as a PNG in ~/Pictures (package screenshot). Two keys: on the
+# Pi 400 and other small keyboards Print needs Fn.
+"Super+Print" = "screenshot"
+"Super+S" = "screenshot"

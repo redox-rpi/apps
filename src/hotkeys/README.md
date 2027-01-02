@@ -19,6 +19,8 @@ user = "user"                         # the commands run as this account
 "Super+1" = "ddc set input 15"        # monitor input over DDC/CI
 "Super+2" = "ddc set input 17"
 "Super+PageUp" = "ddc set brightness +10"
+"Super+Print" = "screenshot"          # package screenshot
+"Super+S" = "screenshot"
 ```
 
 A command is a program and its arguments, no shell. A combination needs
