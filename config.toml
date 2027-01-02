@@ -28,3 +28,5 @@ timetable = "source"
 clock = "source"
 # Confirm dialog (#11), our own tool in src/confirm.
 confirm = "source"
+# Screenshot as PNG (#20), our own tool in src/screenshot.
+screenshot = "source"

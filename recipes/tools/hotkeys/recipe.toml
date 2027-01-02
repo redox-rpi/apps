@@ -5,7 +5,7 @@
 # whose inputd has the hotkeys handle (redox-rpi base patch 0302).
 [source]
 git = "https://github.com/redox-rpi/apps.git"
-rev = "e46e37628c5a736a3b774afeb6cb837030f37a46"
+rev = "41458b5127d73faf3e7f472cb264748f62636259"
 
 [build]
 template = "custom"
