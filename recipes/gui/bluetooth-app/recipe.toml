@@ -7,7 +7,7 @@
 # that Bluetooth is not running.
 [source]
 git = "https://github.com/redox-rpi/apps.git"
-rev = "e8b690a249ac0249a30d13c3ef59d22bdc5333a9"
+rev = "0a08d3950ce9a69ac8ad101e5532e3880b266611"
 
 [build]
 template = "custom"
