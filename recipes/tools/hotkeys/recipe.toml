@@ -2,10 +2,10 @@
 # key combination is pressed, at the console and on the desktop. Our own
 # code, in this repository under src/hotkeys/; the rev pins a commit of it
 # (pull requests that move it are merged without squashing). Needs an OS
-# whose inputd has the hotkeys handle (redox-rpi base patch 0251).
+# whose inputd has the hotkeys handle (redox-rpi base patch 0302).
 [source]
 git = "https://github.com/redox-rpi/apps.git"
-rev = "ad9c735f5ce2cdf6d3215860fe5742b641686a2c"
+rev = "e46e37628c5a736a3b774afeb6cb837030f37a46"
 
 [build]
 template = "custom"
