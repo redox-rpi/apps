@@ -21,11 +21,13 @@ user = "user"                         # the commands run as this account
 "Super+PageUp" = "ddc set brightness +10"
 ```
 
-A command is a program and its arguments, no shell. Super+F1..F12
-(terminal switching) and Orbital's own Super shortcuts are refused.
+A command is a program and its arguments, no shell. A combination needs
+Super, Ctrl or Alt: `inputd` refuses a plain key or Shift alone, so that
+no service can read what someone types. Super+F1..F12 (terminal
+switching) and Orbital's own Super shortcuts are refused too.
 
 It needs an OS whose `inputd` has the hotkeys handle
-(`/scheme/input/hotkeys`, redox-rpi base patch 0251,
+(`/scheme/input/hotkeys`, redox-rpi base patch 0302,
 [redox-rpi#936](https://github.com/redox-rpi/redox-rpi/issues/936)):
 every key goes through `inputd`, which gives keys only to the active
 terminal. The service registers its combinations there; `inputd` keeps

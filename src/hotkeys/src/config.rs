@@ -85,6 +85,10 @@ pub fn parse_combo(s: &str) -> Result<(u8, u8), String> {
         );
     }
     let code = code.ok_or_else(|| format!("{s}: no key, only modifiers"))?;
+    // inputd refuses these too: a hot key must not be something people type.
+    if mods & (SUPER | CTRL | ALT) == 0 {
+        return Err(format!("{s}: needs Super, Ctrl or Alt"));
+    }
     if mods & SUPER != 0 && matches!(code, 0x3b..=0x44 | 0x57 | 0x58) {
         return Err(format!("{s}: Super+F1..F12 switch terminals"));
     }
@@ -246,7 +250,10 @@ mod tests {
         assert!(parse_combo("Super").is_err());
         assert!(parse_combo("Super+1+2").is_err());
         assert!(parse_combo("Super+Foo").is_err());
-        assert_eq!(parse_combo("F5"), Ok((0, 0x3f)), "F5 alone is fine");
+        assert!(parse_combo("F5").is_err(), "no modifier");
+        assert!(parse_combo("Shift+A").is_err(), "Shift alone");
+        assert_eq!(parse_combo("Ctrl+F5"), Ok((CTRL, 0x3f)));
+        assert_eq!(parse_combo("Alt+Shift+A"), Ok((ALT | SHIFT, 0x1e)));
     }
 
     #[test]

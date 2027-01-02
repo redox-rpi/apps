@@ -8,6 +8,7 @@
 # Delete, Enter, Space, Tab, Esc, Backspace, Minus, Equals, Comma, Period,
 # Slash, Semicolon, Quote, Tick, BracketLeft, BracketRight, Backslash,
 # Num0..Num9, PrintScreen, VolumeUp, VolumeDown, VolumeMute.
+# It needs Super, Ctrl or Alt: a key alone or only with Shift is refused.
 # Taken by the system and refused: Super+F1..F12 (switching terminals)
 # and Orbital's own Super shortcuts (Q, T, Tab, 0, M, Enter, the arrows,
 # Shift+arrows, C, X, V, BracketLeft, BracketRight, Backslash, Num0).
