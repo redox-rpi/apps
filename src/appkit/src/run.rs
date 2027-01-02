@@ -41,6 +41,12 @@ pub trait App {
     fn quit(&self) -> bool {
         false
     }
+    /// The window's size on a display of `dw` x `dh`. Large by default:
+    /// the apps are made to be read from a distance; the launcher bar at
+    /// the bottom stays free.
+    fn window_size(&self, dw: u32, dh: u32) -> (u32, u32) {
+        ((dw * 9 / 10).max(320.min(dw)), (dh * 85 / 100).max(240.min(dh)))
+    }
     /// Apps that change by themselves (a clock) give a period here; the
     /// window then also calls `tick` about that often, between inputs.
     fn tick_ms(&self) -> Option<u64> {
@@ -50,11 +56,6 @@ pub trait App {
     /// again.
     fn tick(&mut self) -> bool {
         false
-    }
-    /// The window's size on a display of `display` pixels, for apps that
-    /// need less than the large default (90 % x 85 %).
-    fn window_size(&self, _display: (u32, u32)) -> Option<(u32, u32)> {
-        None
     }
 }
 
@@ -115,9 +116,7 @@ pub fn run<A: App>(mut app: A, title: &str) -> Result<(), String> {
     use orbclient::{EventOption, Window, WindowFlag, K_LEFT_SHIFT, K_RIGHT_SHIFT};
 
     let (dw, dh) = orbclient::get_display_size().unwrap_or((1280, 720));
-    // Large by default: the apps are made to be read from a distance.
-    // Leave room for the launcher bar at the bottom.
-    let (w, h) = app.window_size((dw, dh)).unwrap_or(((dw * 9 / 10).max(320.min(dw)), (dh * 85 / 100).max(240.min(dh))));
+    let (w, h) = app.window_size(dw, dh);
     let (w, h) = (w.min(dw), h.min(dh));
     let x = ((dw - w) / 2) as i32;
     let y = ((dh - h) / 3) as i32;
@@ -226,7 +225,7 @@ pub fn run<A: App>(mut app: A, title: &str) -> Result<(), String> {
 
 /// Not on Redox: `--shot <file.ppm> [--size WxH] [--steps "..."]` draws the
 /// app after the steps and writes the picture. The step `tick` calls the
-/// app's `tick` once.
+/// app's `tick` once. Other arguments are the app's own and are left alone.
 #[cfg(not(target_os = "redox"))]
 pub fn run<A: App>(mut app: A, _title: &str) -> Result<(), String> {
     let args: Vec<String> = std::env::args().collect();
@@ -235,6 +234,11 @@ pub fn run<A: App>(mut app: A, _title: &str) -> Result<(), String> {
     let mut steps = Vec::new();
     let mut i = 1;
     while i < args.len() {
+        if !matches!(args[i].as_str(), "--shot" | "--size" | "--steps") {
+            // The app's own arguments.
+            i += 1;
+            continue;
+        }
         let val = args.get(i + 1).cloned().ok_or(format!("{} needs a value", args[i]))?;
         match args[i].as_str() {
             "--shot" => shot = Some(val),
@@ -252,7 +256,7 @@ pub fn run<A: App>(mut app: A, _title: &str) -> Result<(), String> {
                     }
                 }
             }
-            o => return Err(format!("unknown argument {o}")),
+            _ => unreachable!(),
         }
         i += 2;
     }
