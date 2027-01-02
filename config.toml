@@ -12,9 +12,19 @@
 # into the package.
 
 [general]
-# The build installs every package into its image.
+# Only for redox-rpi tags whose build-image.sh has no --pkg-only: there the
+# build installs every package into its image. Left out with --pkg-only
+# (scripts/build.sh, step 4; #16).
 filesystem_size = 1024
 
 [packages]
-# Hot keys (#3); needs redox-rpi base patch 0251 in the OS.
+# Hot keys (#3); needs redox-rpi base patch 0302 in the OS.
 hotkeys = "source"
+# Calendar (#5), our own app in src/calendar.
+calendar = "source"
+# Timetable (#6), our own app in src/timetable.
+timetable = "source"
+# Clock (#9), our own app in src/clock.
+clock = "source"
+# Confirm dialog (#11), our own tool in src/confirm.
+confirm = "source"

@@ -1,0 +1,18 @@
+[package]
+name = "appkit"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Small shared parts of the redox-rpi desktop apps: drawing, text, input fields, language, dates, data files"
+
+[dependencies]
+libc = "0.2"
+rusttype = { version = "0.9.3", default-features = false, features = ["std"] }
+
+# On Redox the real Orbital window (std). On other hosts only the drawing
+# parts (no SDL), for the screenshots of `--shot`.
+[target.'cfg(target_os = "redox")'.dependencies]
+orbclient = { version = "0.4.4", default-features = false, features = ["std"] }
+
+[target.'cfg(not(target_os = "redox"))'.dependencies]
+orbclient = { version = "0.4.4", default-features = false }
