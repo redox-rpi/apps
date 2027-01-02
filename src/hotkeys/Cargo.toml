@@ -1,0 +1,12 @@
+[package]
+name = "hotkeys"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Runs a configured command when a key combination is pressed (Redox, inputd hotkeys handle)"
+
+[dependencies]
+libc = "0.2"
+
+[profile.release]
+opt-level = "s"

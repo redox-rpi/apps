@@ -1,0 +1,6 @@
+[unit]
+description = "Hot keys: run a command on a key combination (/etc/hotkeys.toml)"
+
+[service]
+cmd = "hotkeys"
+type = "oneshot_async"

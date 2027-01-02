@@ -46,3 +46,10 @@ jobs:
           EOF
       - name: scripts parse
         run: bash -n scripts/*.sh
+      - name: our own programs' host tests (src/*/ with a Cargo.toml)
+        run: |
+          for dir in src/*/; do
+            [ -f "$dir/Cargo.toml" ] || continue
+            echo "== $dir"
+            (cd "$dir" && cargo test --quiet) || exit 1
+          done
